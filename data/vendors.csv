@@ -1,0 +1,5 @@
+vendor_id,legal_name,known_aliases,tax_registration_id,status
+V-001,ABC Office Supplies,ABC Office|ABC Office Supply Co.,DEMO-TAX-ABC-001,ACTIVE
+V-002,XYZ Industrial Services,XYZ Industrial|XYZ Services,DEMO-TAX-XYZ-002,ACTIVE
+V-003,Metro Facilities Supply,Metro Facilities,,ACTIVE
+V-004,Archive Print House,Archive Print,DEMO-TAX-APH-004,INACTIVE

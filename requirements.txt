@@ -1,0 +1,12 @@
+streamlit>=1.69,<2
+google-genai>=2,<3
+# HTTP transport for Groq chat completions and Gemini.
+httpx>=0.28,<1
+pydantic>=2.10,<3
+PyMuPDF>=1.24,<2
+SQLAlchemy>=2.0,<2.1
+pandas>=2.2,<4
+reportlab>=4.2,<5
+pytest>=8,<10
+
+altair>=5,<7

@@ -1,0 +1,12 @@
+po_id,vendor_id,description,currency,authorised_net_amount,issue_date,status,allow_partial_billing,tolerance_percentage,tolerance_absolute_cap
+PO-1001,V-001,Desk organisers and recycled paper,INR,24500,2026-12-01,OPEN,false,1.00,500.00
+PO-1002,V-001,Modular workstation assemblies,INR,100000,2026-12-01,OPEN,true,1.00,500.00
+PO-1003,V-001,Document and stationery kits,INR,50000,2026-12-01,OPEN,false,1.00,500.00
+PO-1004,V-002,Quarterly preventive machine maintenance - Bay A,INR,30000,2026-12-01,OPEN,false,1.00,500.00
+PO-1005,V-002,Quarterly preventive machine maintenance - Bay B,INR,30000,2026-12-01,OPEN,false,1.00,500.00
+PO-1006,V-001,Document and stationery kits,INR,50000,2026-12-01,OPEN,false,1.00,500.00
+PO-1007,V-003,Facility cleaning supplies,INR,12000,2026-12-01,OPEN,false,1.00,500.00
+PO-1008,V-004,Annual print stock,INR,18000,2026-12-01,CLOSED,false,1.00,500.00
+PO-1009,V-003,Facility maintenance materials,INR,10000,2026-12-01,OPEN,false,1.00,500.00
+PO-1010,V-001,Storage folders,INR,5000,2026-12-01,OPEN,false,1.00,500.00
+PO-1011,V-001,Archive boxes,INR,10000,2026-12-01,OPEN,false,1.00,500.00
