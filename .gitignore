@@ -16,3 +16,10 @@ __pycache__/
 
 # Supplied privately with the case study.
 /ASA Case Study — Candidate Guide.pdf
+/SPEC.md
+secrets.toml
+.streamlit/secrets.*.toml
+*.pem
+*.key
+.mypy_cache/
+.ruff_cache/

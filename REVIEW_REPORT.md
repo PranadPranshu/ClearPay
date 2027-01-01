@@ -1,5 +1,15 @@
 # ClearPay independent technical review
 
+## Phase 5 release verification
+
+The final local suite passed **114 tests**, dependency checks passed, and all 12 controlled scenarios matched. Live Groq through Streamlit approved the exact-match and partial-billing invoices and blocked cumulative overbilling. A separate Groq run confirmed duplicate blocking and returned HTTP 429 at shorter request spacing. A synthetic four-page scan triggered a genuine Gemini fallback and committed the expected INR 12,000 approval. [Provider results](PROVIDER_BENCHMARK.md)
+
+The source is hosted in the private [ClearPay repository](https://github.com/PranadPranshu/ClearPay). The release keeps SQLite and adds configurable per-process minute and day submission limits alongside the browser cooldown. Repository audits checked for configured credential values, token patterns, full workspace links, the local database and the candidate guide. Screenshot review found only shortened workspace identifiers and synthetic run data. The project planning brief is excluded from the deployment tree and retained locally. An earlier private commit still contains that brief.
+
+The public app URL is pending. Create the Streamlit Community Cloud app using Python 3.12 and `main/app.py`, add the provider keys in Streamlit Secrets, enable public app sharing, and supply the base URL for hosted verification. SQLite is ephemeral on Community Cloud. [Deployment guide](DEPLOYMENT.md)
+
+---
+
 ## Phase 4.5 update
 
 [PROVIDER_BENCHMARK.md](PROVIDER_BENCHMARK.md) records the current results. The router adds Groq text and image extraction and preserves Gemini as an optional fallback. Both providers return the same invoice schema to the unchanged financial workflow. The route, provider, model, attempt durations, fallback reason and sanitised categories are available in the run details and JSON export.
@@ -98,7 +108,7 @@ README.md
 REVIEW_REPORT.md
 ```
 
-The private candidate guide is present locally. The guide, local secrets, SQLite databases, and virtual environment are excluded from Git. At review time Git was on `main` with no commits and no configured remote. [SPEC.md](SPEC.md) matched the original supplied specification byte for byte.
+The private candidate guide is present locally. The guide, local secrets, SQLite databases, and virtual environment are excluded from Git. At review time Git was on `main` with no commits and no configured remote. The local `SPEC.md` matched the original supplied specification byte for byte.
 
 ## Implemented features and execution flow
 

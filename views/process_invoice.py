@@ -1,5 +1,7 @@
+from collections import deque
 from math import ceil
 from os import environ
+from threading import Lock
 from time import monotonic
 
 import streamlit as st
@@ -81,6 +83,33 @@ def cooldown_seconds() -> int:
         return 3
 
 
+@st.cache_resource
+def demo_request_window():
+    return Lock(), deque()
+
+
+def admit_demo_request() -> bool:
+    try:
+        per_minute = int(environ.get("CLEARPAY_DEMO_REQUESTS_PER_MINUTE", "0"))
+        per_day = int(environ.get("CLEARPAY_DEMO_REQUESTS_PER_DAY", "0"))
+    except ValueError:
+        return False
+    if per_minute <= 0 and per_day <= 0:
+        return True
+    lock, submissions = demo_request_window()
+    with lock:
+        now = monotonic()
+        window = 86_400 if per_day > 0 else 60
+        while submissions and now - submissions[0] >= window:
+            submissions.popleft()
+        if per_day > 0 and len(submissions) >= per_day:
+            return False
+        if per_minute > 0 and sum(now - stamp < 60 for stamp in submissions) >= per_minute:
+            return False
+        submissions.append(now)
+        return True
+
+
 def show_process_invoice(repository: Repository, workspace_id: str, settings: Settings) -> None:
     st.title("Process Invoice")
     st.caption("Reconcile a supplier invoice against workspace procurement records.")
@@ -114,6 +143,8 @@ def show_process_invoice(repository: Repository, workspace_id: str, settings: Se
         elapsed = monotonic() - st.session_state.get("last_submission_at", float("-inf"))
         if elapsed < cooldown_seconds():
             st.info(f"Wait {ceil(cooldown_seconds() - elapsed)} seconds before processing again.")
+        elif not admit_demo_request():
+            st.info("This demo has reached its shared request limit. Wait before trying again.")
         else:
             button.empty()
             st.session_state.processing_invoice = True

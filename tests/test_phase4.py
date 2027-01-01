@@ -221,3 +221,21 @@ def test_session_cooldown_is_shared_across_workspaces(app_with_database, invoice
     assert extractor.call_count == 1
     assert not repository.list_runs(workspace)
     assert any("seconds before processing again" in item.value for item in app.info)
+
+
+def test_shared_demo_submission_limit(monkeypatch):
+    from collections import deque
+    from threading import Lock
+    from views import process_invoice
+
+    window = (Lock(), deque())
+    clock = iter((0, 10, 60, 120, 86400))
+    monkeypatch.setattr(process_invoice, "demo_request_window", lambda: window)
+    monkeypatch.setattr(process_invoice, "monotonic", lambda: next(clock))
+    monkeypatch.setenv("CLEARPAY_DEMO_REQUESTS_PER_MINUTE", "1")
+    monkeypatch.setenv("CLEARPAY_DEMO_REQUESTS_PER_DAY", "2")
+    assert process_invoice.admit_demo_request()
+    assert not process_invoice.admit_demo_request()
+    assert process_invoice.admit_demo_request()
+    assert not process_invoice.admit_demo_request()
+    assert process_invoice.admit_demo_request()

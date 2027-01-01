@@ -2,8 +2,8 @@
 
 ## Start and reset
 
-1. From the repository root, run `.venv/bin/python -m streamlit run app.py`.
-2. Open the local URL printed by Streamlit. Set the selected provider’s key in the ignored `.streamlit/secrets.toml`. Check [PROVIDER_BENCHMARK.md](PROVIDER_BENCHMARK.md) for the live verification status before recording.
+1. Open the deployed URL after completing [DEPLOYMENT.md](DEPLOYMENT.md). For a local rehearsal, run `.venv/bin/python -m streamlit run app.py`.
+2. For a local rehearsal, open the URL printed by Streamlit. Set the selected provider’s key in the ignored `.streamlit/secrets.toml`. Check [PROVIDER_BENCHMARK.md](PROVIDER_BENCHMARK.md) for the live verification status before recording.
 3. Click **New Demo Workspace** before recording. The new workspace starts with untouched PO capacity and no runs. Keep the previous workspace link if you need to reopen it. Anyone with that link can open its workspace.
 
 ## Five-minute recording plan
@@ -24,3 +24,7 @@ Use the decision, execution status, and vendor filters or search for an invoice 
 ## Live extraction limitations
 
 Gemini availability has been intermittent. The flow can try an alternate provider once for eligible extraction errors. If extraction ultimately fails, the app records a technical failure, skips downstream stages and leaves the approval ledger untouched. A user retry creates a separate run, subject to the browser-session cooldown. Practise before recording and keep an already processed workspace link available to show stored history if a live request fails. [SCENARIO_RESULTS.md](SCENARIO_RESULTS.md) separates the Phase 3 live outcomes from controlled tests.
+
+## Hosted submission check
+
+Use a fresh workspace. Run A then B, then C1 and C2. Confirm the dashboard shows the four recorded decisions, inspect A and download its JSON, and confirm PO-1002 retains INR 40,000 capacity. Space submissions using the on-screen cooldown. Save the reports before a restart or redeploy. Phase 5 hosting is pending the public app URL.

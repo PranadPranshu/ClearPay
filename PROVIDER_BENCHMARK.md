@@ -1,44 +1,27 @@
 # ClearPay extraction provider benchmark
 
-## Groq model and access
+## Phase 5 live results
 
-`qwen/qwen3.8-27b` is the configured candidate. Groq documents text and image inputs, JSON object mode with images, and a non-reasoning setting for this preview model. The implementation uses JSON object mode, validates with the existing Pydantic schema, and parses numeric JSON using Decimal. [Model card](https://console.groq.com/docs/model/qwen/qwen3.8-27b), [vision and JSON mode](https://console.groq.com/docs/vision)
+Groq authentication and a JSON probe succeeded with `qwen/qwen3.8-27b`. The account response reported request and token limits of 100 and 8,000 respectively. Groq documents the model as a preview vision model supporting JSON object output with images. The application validates the output against the invoice schema and parses monetary values using Decimal. [Groq model documentation](https://console.groq.com/docs/model/qwen/qwen3.8-27b), [vision and JSON mode](https://console.groq.com/docs/vision), [rate limits](https://console.groq.com/docs/rate-limits)
 
-The local access probe exited before making an HTTP request because `GROQ_API_KEY` was unset in the environment and local Streamlit secrets. Account authentication, the authenticated model catalogue, effective account quotas and actual model responses remain unverified. Groq publishes Free Plan limits of 10 requests per minute, 100 requests per day, 8K tokens per minute and 200K tokens per day for this model. Those published limits do not establish this account’s entitlements. The probe reports rate-limit headers once it can authenticate. [Groq rate limits](https://console.groq.com/docs/rate-limits)
+| Run | Live provider and route | Extraction | Outcome and ledger |
+| --- | --- | ---: | --- |
+| A, command-line benchmark | Groq text | 1.290 s | Approved. PO-1001 approved net reached INR 24,500.00. |
+| B, same workspace | Groq text | 1.643 s | Duplicate blocked. Ledger unchanged. |
+| C1, same command-line benchmark | Groq text | 0.132 s | HTTP 429. Extraction failed and the ledger was unchanged. Benchmark stopped. |
+| A, local Streamlit button | Groq text | 1.649 s | Approved in a fresh workspace. PO-1001 approved net reached INR 24,500.00. |
+| C1, local Streamlit button | Groq text | 1.690 s | Approved. PO-1002 approved net reached INR 60,000.00. |
+| C2, local Streamlit button | Groq text | 1.659 s | Overbilling blocked. PO-1002 approved net stayed INR 60,000.00. |
+| F with three appended blank pages, synthetic fallback check | Gemini multimodal PDF | 6.046 s total | Groq rejected the four-page image input locally. Gemini returned an approved invoice for INR 12,000.00 on PO-1007. |
 
-### Supported application routes
+The five successful Groq text extractions averaged 1.586 seconds in these local runs. The command-line run was paced at 12 seconds and hit HTTP 429. The Streamlit run spaced requests by 39 seconds and completed all three. The A and B command-line fields matched the fixture values. In the Streamlit run the extracted net, tax and total were INR 24,500 / 4,410 / 28,910 for A, INR 60,000 / 10,800 / 70,800 for C1, and INR 50,000 / 9,000 / 59,000 for C2. The successful fallback used `gemini-3.6-flash`. The Phase 5 check exercised the Groq document-limit trigger. Eligibility for HTTP 429 fallback was tested offline.
+
+## Routes and limits
 
 - **Text** uses layout-aware PyMuPDF text with page boundaries. Groq payloads are capped at 32 KiB of document text.
-- **Scanned or mixed** uses inline JPEGs for every page. Groq documents a three-image limit for this model. ClearPay applies a 2,000-pixel limit on the longest side and a conservative 4 MiB aggregate base64 cap. Oversize documents take an eligible fallback or fail safely. Pages are never dropped to fit the request.
-- **Gemini fallback** retains the existing text and full-PDF routes. The workflow permits one attempt per provider within the configured total budget. Authentication and permanent configuration failures end the run. A valid extraction with missing fields or inconsistent arithmetic goes to deterministic validation.
+- **Scanned or mixed** uses inline JPEGs for every page. ClearPay caps the payload at three images, 2,000 pixels per longest edge and 4 MiB total base64. Over-limit documents take an eligible fallback or fail visibly.
+- **Gemini fallback** accepts text or PDFs. The workflow permits one attempt per provider. The fallback may also experience upstream errors. The earlier Phase 4.5 Gemini Streamlit check returned HTTP 504 after 29.502 seconds.
 
-## Live results
+The current local final suite passed 114 tests. All 12 controlled SQLite decisions matched expectations. Standalone live Groq image extraction, live H and I, and hosted runs are unverified by this benchmark. [Controlled scenario results](SCENARIO_RESULTS.md)
 
-| Check | Provider and model | Route | Result | Extraction time | Ledger effect |
-| --- | --- | --- | --- | ---: | --- |
-| Phase 4.5 authenticated Groq catalogue and minimal JSON probe | Groq, requested `qwen/qwen3.8-27b` | Minimal text | Blocked locally before network access by missing key | — | None |
-| Phase 4.5 invoice benchmark and repeat A | Groq | Text and image routes planned | Blocked locally before network access by missing key | — | None |
-| Phase 4.5 real Streamlit Groq execution | Groq | Text planned | Blocked locally by missing key | — | None |
-| Phase 4.5 real Streamlit Gemini compatibility check, A | Gemini, configured `gemini-3.6-flash` | Text | HTTP 504, one attempt, FAILED execution, no decision | 29.502 s | No approval |
-| Phase 3 successful real Streamlit execution, A | Gemini, reported `gemini-3.6-flash` | Text | APPROVED | 24.761 s | INR 24,500 net approved |
-| Phase 3 paired A workflow benchmark | Gemini, configured `gemini-3.6-flash` | Text / multimodal PDF | Both HTTP 504 | 29.371 s / 29.450 s | No approvals |
-| Phase 3 scanned F workflow | Gemini, configured `gemini-3.6-flash` | Multimodal PDF | HTTP 504 | 29.815 s | No approval |
-| Phase 4 real browser Streamlit execution, A | Gemini, configured `gemini-3.6-flash` | Text | HTTP 504 after two attempts | 58.934 s | No approval |
-
-Phase 4.5 issued one live Gemini invoice request, which failed. It issued zero live Groq requests. There is no Groq average latency or measured Groq-to-Gemini comparison. See [historical scenarios](SCENARIO_RESULTS.md) for the earlier Gemini extraction and verified field values. Neither Groq repeatability nor live scan extraction has been established.
-
-| Bundled case | Expected Groq benchmark decision | Observed live with Groq |
-| --- | --- | --- |
-| A · Exact match, including repeat in a fresh workspace | APPROVED | Not run · key unavailable |
-| B · Duplicate after A | BLOCKED | Not run · key unavailable |
-| C1 · Partial billing | APPROVED | Not run · key unavailable |
-| C2 · Cumulative overbilling after C1 | BLOCKED | Not run · key unavailable |
-| F · Scanned invoice | APPROVED | Not run · key unavailable |
-| H · No printed invoice identifier | MANUAL_REVIEW with null invoice number | Not run · key unavailable |
-| I · Incorrect printed arithmetic | MANUAL_REVIEW with printed total INR 12,500 | Not run · key unavailable |
-
-## Offline evidence and reproduction
-
-- Controlled SQLite business replay verifies the invoice outcomes independently of extraction. Mocked provider tests cover layouts, image pages, exact amount parsing, nulls, attempt deadlines and fallback decisions. A mocked Groq HTTP response also exercises the real Streamlit process and history views and verifies stored model and attempt metadata. These tests do not establish live provider output accuracy.
-- `.venv/bin/python -m scripts.verify_groq_access` checks catalogue and account access with a minimal JSON request. `.venv/bin/python -m scripts.benchmark_groq --priority` benchmarks A, F, H and I. The full benchmark also runs B, C1, C2 and A again in a new workspace. Requests are spaced and the benchmark exits after a quota or configuration error. Both scripts failed closed before sending data while the key was unset.
-- Provider release status, response quality, account quotas, live scan accuracy and repeatability remain deployment risks. Production-wide rate limiting and provider quota monitoring are outside this phase.
+Run `python -m scripts.verify_groq_access` to verify the model and credentials. Run `python -m scripts.benchmark_groq --pause 40` for a paced synthetic benchmark. Each process uses the same provider account quota as the deployed app.
